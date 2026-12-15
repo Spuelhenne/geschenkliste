@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <!-- Sorgt dafür, dass die Seite am Handy richtig skaliert -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bittet Suchmaschinen, die Seite nicht aufzunehmen -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Fuchs-Familie Wunschliste</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Kopfbereich: Das Hintergrundbild wird in style.css bei „.kopf“ festgelegt -->
+  <header class="kopf">
+    <div class="kopf-text">
+      <h1 id="titel">Fuchs-Familie Wunschliste</h1>
+      <p class="untertitel">Such dir einen Wunsch aus und reserviere ihn – dann wissen alle anderen sofort Bescheid.</p>
+    </div>
+  </header>
+
+  <!-- Hier erscheinen Hinweise, z. B. „nur Testmodus“ oder Fehlermeldungen -->
+  <div id="hinweis" class="hinweis" hidden></div>
+
+  <section class="leiste" aria-label="Filter">
+    <label>Für wen
+      <select id="filter-person"></select>
+    </label>
+    <label>Anlass
+      <select id="filter-anlass"></select>
+    </label>
+    <label>Status
+      <select id="filter-status">
+        <option value="alle">Alle</option>
+        <option value="frei">Noch frei</option>
+        <option value="reserviert">Schon reserviert</option>
+      </select>
+    </label>
+    <label>Sortieren nach
+      <select id="sortierung">
+        <option value="prio">Wichtigkeit</option>
+        <option value="preis-auf">Preis aufsteigend</option>
+        <option value="preis-ab">Preis absteigend</option>
+        <option value="liste">Reihenfolge der Liste</option>
+      </select>
+    </label>
+    <label class="ich-bin">Ich bin …
+      <select id="ich-bin">
+        <option value="">– niemand von der Liste –</option>
+      </select>
+    </label>
+  </section>
+  <p class="ich-bin-erklaerung">Wählst du bei „Ich bin“ deinen Namen, siehst du bei deinen eigenen Wünschen nicht, was schon reserviert ist. So bleibt die Überraschung. Hat dir jemand direkt gesagt, was er*sie dir schenkt, kannst du das trotzdem eintragen.</p>
+
+  <!-- Die Karten werden von app.js automatisch hier eingefügt -->
+  <main id="liste" class="liste" aria-live="polite"></main>
+
+  <!-- Reihenfolge ist wichtig: erst Supabase, dann Einstellungen, dann Wünsche, dann die Logik -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="einstellungen.js"></script>
+  <script src="wuensche.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

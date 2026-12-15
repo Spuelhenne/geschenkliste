@@ -1,0 +1,391 @@
+/* =====================================================
+   AUSSEHEN DER WUNSCHLISTE
+   Farben zentral oben ändern – sie gelten dann überall.
+   ===================================================== */
+
+:root {
+  --hintergrund: #f4f1ec;
+  --karte: #ffffff;
+  --text: #2b2b2b;
+  --text-leise: #6b6b6b;
+  --akzent: #2f6f5e;        /* Knöpfe */
+  --akzent-dunkel: #24574a; /* Knöpfe beim Drüberfahren */
+  --reserviert: #b5651d;    /* Hinweis „reserviert“ */
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--hintergrund);
+  color: var(--text);
+  margin: 0;
+  padding: 2rem 1rem;
+  max-width: 1100px;
+  margin-inline: auto;
+  line-height: 1.5;
+}
+
+/* ---------- Kopfbereich mit Bild ----------
+   Eigenes Foto statt Fuchs? Bild in den Ordner „bilder“ legen und
+   unten "bilder/header.svg" durch z. B. "bilder/mein-foto.jpg" ersetzen.
+   Tipp: Querformat, mindestens 1200 Pixel breit. */
+
+.kopf {
+  background-color: #1d4a40;
+  background-image: url("bilder/header.svg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: right bottom;
+  border-radius: var(--radius);
+  min-height: 260px;
+  display: flex;
+  align-items: flex-start;
+  padding: 2rem 2.5rem 6rem;
+  margin-bottom: 1.5rem;
+  color: white;
+}
+
+.kopf-text {
+  max-width: 42rem;
+}
+
+.kopf h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.15;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.untertitel {
+  margin: 0;
+  font-size: 1.05rem;
+  opacity: 0.95;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Hinweisbox ---------- */
+
+.hinweis {
+  background: #fff7d6;
+  border-left: 4px solid #e0b400;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.hinweis.fehler {
+  background: #fde8e8;
+  border-left-color: #c0392b;
+}
+
+/* ---------- Filterleiste ---------- */
+
+.leiste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: var(--karte);
+  padding: 1rem;
+  border-radius: var(--radius);
+}
+
+.leiste label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+  gap: 0.25rem;
+}
+
+.leiste .ich-bin {
+  margin-left: auto;
+}
+
+select,
+input {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+}
+
+.ich-bin-erklaerung {
+  font-size: 0.8rem;
+  color: var(--text-leise);
+  text-align: right;
+  margin: 0.5rem 0 1.5rem;
+}
+
+/* ---------- Kartenraster ---------- */
+
+.liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.karte {
+  background-color: var(--karte);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.2s;
+}
+
+.karte.ist-reserviert {
+  opacity: 0.7;
+}
+
+.karte img,
+.platzhalter {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: #faf8f5;
+}
+
+.platzhalter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+}
+
+.inhalt {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-grow: 1;
+}
+
+.etiketten {
+  font-size: 0.8rem;
+  color: var(--text-leise);
+  margin: 0;
+}
+
+.karte h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.preis {
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.notiz {
+  margin: 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--text-leise);
+}
+
+.link-shop {
+  color: var(--akzent);
+  font-size: 0.9rem;
+}
+
+/* ---------- Status und Knöpfe ---------- */
+
+.status {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eee;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.status-text {
+  margin: 0;
+  font-weight: 600;
+  width: 100%;
+}
+
+.status-text.reserviert {
+  color: var(--reserviert);
+}
+
+.status-text.geheim {
+  color: var(--text-leise);
+  font-weight: normal;
+  font-style: italic;
+}
+
+.knopf,
+.knopf-leise {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+}
+
+.knopf {
+  background-color: var(--akzent);
+  color: white;
+  border: none;
+}
+
+.knopf:hover {
+  background-color: var(--akzent-dunkel);
+}
+
+.knopf-leise {
+  background: none;
+  border: 1px solid #ccc;
+  color: var(--text-leise);
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* Gut sichtbarer Rahmen für alle, die mit der Tastatur navigieren */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+/* ---------- Sammelgeschenk ---------- */
+
+.status-text.sammel {
+  color: var(--text);
+}
+
+.balken {
+  width: 100%;
+  height: 10px;
+  background: #eee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.balken-fuellung {
+  height: 100%;
+  background: var(--akzent);
+  border-radius: 999px;
+  transition: width 0.4s;
+}
+
+.beitraege {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.beitrag {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+}
+
+.knopf-mini {
+  font: inherit;
+  font-size: 0.75rem;
+  background: none;
+  border: none;
+  color: var(--text-leise);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+}
+
+.etikett-prio {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  width: fit-content;
+}
+
+.prio-1 {
+  background: #fde3e3;
+  color: #9b2c2c;
+}
+
+.prio-2 {
+  background: #fdf0dc;
+  color: #8a5a12;
+}
+
+.prio-3 {
+  background: #eef0f2;
+  color: #55606b;
+}
+
+.etikett-sammel {
+  display: inline-block;
+  background: #e6f0ec;
+  color: var(--akzent-dunkel);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  width: fit-content;
+}
+
+.reservier-formular {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.reservier-formular label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+  width: 100%;
+}
+
+.leer {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--text-leise);
+}
+
+/* ---------- Handy ---------- */
+
+@media (max-width: 600px) {
+  .kopf {
+    /* Am Handy: Text oben auf dem Himmel, Bild als Streifen darunter */
+    padding: 1.5rem 1.25rem 190px;
+    min-height: 0;
+    align-items: flex-start;
+    background-size: auto 200px;
+    background-position: 96% bottom;
+  }
+
+  .leiste .ich-bin {
+    margin-left: 0;
+  }
+  .ich-bin-erklaerung {
+    text-align: left;
+  }
+}

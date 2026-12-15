@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Wünsche verwalten</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="verwaltung">
+
+  <header class="verwaltung-kopf">
+    <h1>Wünsche verwalten</h1>
+    <nav>
+      <a href="index.html">← Zur Wunschliste</a>
+      <button type="button" id="abmelden" class="knopf-leise" hidden>Abmelden</button>
+    </nav>
+  </header>
+
+  <div id="hinweis" class="hinweis" hidden></div>
+
+  <!-- Anmeldung -->
+  <section id="bereich-anmeldung" class="kasten" hidden>
+    <h2>Anmelden</h2>
+    <p class="leise">Nur du kannst hier Wünsche ändern. Melde dich mit dem Supabase-Benutzer an, den du dafür angelegt hast.</p>
+    <form id="anmelde-formular" class="formular">
+      <label>E-Mail
+        <input type="email" id="anmelde-email" autocomplete="username" required>
+      </label>
+      <label>Passwort
+        <input type="password" id="anmelde-passwort" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="knopf">Anmelden</button>
+    </form>
+  </section>
+
+  <!-- Verwaltung -->
+  <section id="bereich-verwaltung" hidden>
+
+    <div id="import-kasten" class="kasten import" hidden>
+      <h2>Bisherige Wünsche übernehmen</h2>
+      <p id="import-text"></p>
+      <button type="button" id="import-knopf" class="knopf">Jetzt übernehmen</button>
+    </div>
+
+    <div class="kasten">
+      <h2 id="formular-titel">Neuer Wunsch</h2>
+      <form id="wunsch-formular" class="formular raster">
+        <label class="breit">Name des Wunsches *
+          <input type="text" id="f-name" maxlength="200" required>
+        </label>
+        <label class="breit">Link zum Produkt
+          <input type="url" id="f-link" placeholder="https://…">
+        </label>
+        <label class="breit">Bildadresse <span class="leise">(Rechtsklick aufs Produktbild → „Bildadresse kopieren“; leer = automatisches Vorschaubild)</span>
+          <input type="url" id="f-bild" placeholder="https://…">
+        </label>
+        <img id="f-bild-vorschau" class="bild-vorschau" alt="" hidden>
+        <label>Für wen *
+          <input type="text" id="f-fuer" list="liste-personen" maxlength="40" required>
+        </label>
+        <label>Anlass
+          <input type="text" id="f-anlass" list="liste-anlaesse" maxlength="40" placeholder="z. B. Weihnachten">
+        </label>
+        <label>Preis in € <span class="leise">(bei Sammelgeschenk: das Ziel)</span>
+          <input type="text" id="f-preis" inputmode="decimal" placeholder="z. B. 34,99">
+        </label>
+        <label>Wichtigkeit
+          <select id="f-prio">
+            <option value="1">❤️❤️❤️ Herzenswunsch</option>
+            <option value="2" selected>❤️❤️ Würde mich sehr freuen</option>
+            <option value="3">❤️ Nice to have</option>
+          </select>
+        </label>
+        <label class="breit">Notiz <span class="leise">(z. B. „gerne auch gebraucht“)</span>
+          <input type="text" id="f-notiz" maxlength="200">
+        </label>
+        <label class="checkbox breit">
+          <input type="checkbox" id="f-sammel">
+          Sammelgeschenk – mehrere Leute können Beträge beisteuern
+        </label>
+        <div class="knopfreihe breit">
+          <button type="submit" class="knopf" id="f-speichern">Wunsch hinzufügen</button>
+          <button type="button" class="knopf-leise" id="f-abbrechen" hidden>Abbrechen</button>
+        </div>
+      </form>
+      <datalist id="liste-personen"></datalist>
+      <datalist id="liste-anlaesse"></datalist>
+    </div>
+
+    <div class="kasten">
+      <h2>Deine Wünsche <span id="anzahl" class="leise"></span></h2>
+      <ol id="wunschliste" class="verwaltungsliste"></ol>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="einstellungen.js"></script>
+  <!-- Nur für die einmalige Übernahme der bisherigen Wünsche -->
+  <script src="wuensche.js" onerror="void 0"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
