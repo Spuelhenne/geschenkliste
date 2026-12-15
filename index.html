@@ -22,6 +22,17 @@
   <!-- Hier erscheinen Hinweise, z. B. „nur Testmodus“ oder Fehlermeldungen -->
   <div id="hinweis" class="hinweis" hidden></div>
 
+  <!-- Erscheint nur, wenn der Familien-Code fehlt oder falsch ist -->
+  <section id="code-bereich" class="code-bereich" hidden>
+    <p id="code-meldung"></p>
+    <form id="code-formular">
+      <label>Familien-Code
+        <input type="text" id="code-eingabe" autocomplete="off" autocapitalize="off" required>
+      </label>
+      <button type="submit" class="knopf">Öffnen</button>
+    </form>
+  </section>
+
   <section class="leiste" aria-label="Filter">
     <label>Für wen
       <select id="filter-person"></select>
@@ -58,7 +69,6 @@
   <!-- Reihenfolge ist wichtig: erst Supabase, dann Einstellungen, dann Wünsche, dann die Logik -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="einstellungen.js"></script>
-  <script src="wuensche.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

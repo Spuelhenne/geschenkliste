@@ -16,6 +16,37 @@ window.addEventListener("unhandledrejection", (e) => {
   zeigeHinweis("Technischer Fehler: " + (e.reason && e.reason.message ? e.reason.message : e.reason), true);
 });
 
+// ---------- Familien-Code ----------
+// Kommt einmal über den Link (…/#code=Fuchs) und wird dann im Browser gemerkt.
+// Groß- und Kleinschreibung ist egal.
+function familienCode() {
+  const treffer = location.hash.match(/code=([^&]+)/);
+  if (treffer) {
+    lokalSchreiben("familienCode", decodeURIComponent(treffer[1]).trim().toLowerCase());
+    // Code aus der Adresszeile entfernen, damit er nicht versehentlich mitgeteilt wird
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  return lokalLesen("familienCode", "");
+}
+
+function codeAbfragen(meldung) {
+  document.getElementById("code-bereich").hidden = false;
+  document.getElementById("code-meldung").textContent = meldung;
+  for (const sel of [".leiste", ".ich-bin-erklaerung", "#liste"]) {
+    const el = document.querySelector(sel);
+    if (el) el.hidden = true;
+  }
+  document.getElementById("code-eingabe").focus();
+}
+
+document.getElementById("code-formular").addEventListener("submit", (ereignis) => {
+  ereignis.preventDefault();
+  const eingabe = document.getElementById("code-eingabe").value.trim().toLowerCase();
+  if (!eingabe) return;
+  lokalSchreiben("familienCode", eingabe);
+  location.reload();
+});
+
 let db = null;
 if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_KEY === "undefined") {
   zeigeHinweis("einstellungen.js konnte nicht gelesen werden – bitte auf Tippfehler prüfen (z. B. fehlende Anführungszeichen).", true);
@@ -26,8 +57,11 @@ if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_KEY === "undefined") 
     try {
       // persistSession: false → diese Seite nutzt nie eine Anmeldung,
       // auch wenn du im selben Browser in der Verwaltung angemeldet bist
+      const code = familienCode();
       db = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY.trim(), {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        // Der Familien-Code wird bei jeder Anfrage mitgeschickt und von der Datenbank geprüft
+        global: { headers: code ? { "x-familien-code": encodeURIComponent(code) } : {} }
       });
     } catch (fehler) {
       zeigeHinweis("Die Supabase-Einstellungen stimmen nicht: " + fehler.message + " – die Project URL muss so aussehen: https://xxxx.supabase.co", true);
@@ -102,7 +136,8 @@ async function reservieren(id, name, textBeiKonflikt = "Schade – diesen Wunsch
 // ---------- 2a. Wünsche laden ----------
 // Die Wünsche kommen aus der Supabase-Tabelle „wuensche“ (gepflegt über admin.html).
 // Ist die Tabelle noch leer oder gibt es sie nicht, gilt weiter wuensche.js.
-let WUNSCHLISTE = (typeof WUENSCHE !== "undefined") ? WUENSCHE : [];
+// Mit Supabase kommen die Wünsche nur aus der Datenbank – nie aus einer öffentlichen Datei
+let WUNSCHLISTE = (!nutztSupabase && typeof WUENSCHE !== "undefined") ? WUENSCHE : [];
 
 function wunschAusZeile(z) {
   return {
@@ -130,7 +165,13 @@ async function wuenscheLaden() {
     if (!fehltNur) zeigeHinweis("Die Wünsche konnten nicht geladen werden: " + error.message, true);
     return false;
   }
-  if (!data || data.length === 0) return false;
+  if (!data || data.length === 0) {
+    // Ohne gültigen Code liefert die Datenbank einfach nichts
+    codeAbfragen(familienCode()
+      ? "Der Familien-Code stimmt nicht. Bitte noch einmal eingeben."
+      : "Diese Wunschliste ist nur für die Familie. Bitte gib den Familien-Code ein.");
+    return false;
+  }
   WUNSCHLISTE = data.map(wunschAusZeile);
   return true;
 }
@@ -730,9 +771,13 @@ async function start() {
     zeigeHinweis("Testmodus: Reservierungen werden nur in diesem Browser gespeichert. Für die gemeinsame Liste Supabase in einstellungen.js eintragen.");
   }
 
-  // Erst die Wünsche sofort zeigen, dann die Daten aus Supabase nachladen
-  anzeigen();
-  if (await wuenscheLaden()) auswahlenAktualisieren();
+  if (!nutztSupabase) {
+    anzeigen();
+  } else if (!(await wuenscheLaden())) {
+    return; // kein gültiger Code oder Fehler – Hinweis wird schon angezeigt
+  } else {
+    auswahlenAktualisieren();
+  }
   await neuAnzeigen(true);
 
   // Wer die Seite länger offen hat, bekommt neue Reservierungen trotzdem mit
