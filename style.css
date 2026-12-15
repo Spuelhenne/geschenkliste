@@ -353,6 +353,27 @@ input:focus-visible {
   width: fit-content;
 }
 
+.etikett-prio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fuechse {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.fuechse svg {
+  display: block;
+}
+
+.seit {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-leise);
+}
+
 .prio-1 {
   background: #fde3e3;
   color: #9b2c2c;

@@ -150,7 +150,8 @@ function wunschAusZeile(z) {
     bild: z.bild || "",
     notiz: z.notiz || "",
     prio: Number(z.prio) || 2,
-    sammelgeschenk: Boolean(z.sammelgeschenk)
+    sammelgeschenk: Boolean(z.sammelgeschenk),
+    hinzugefuegt: z.erstellt_am || ""
   };
 }
 
@@ -388,9 +389,7 @@ function karteBauen(wunsch) {
 
   const inhalt = element("div", "inhalt");
   inhalt.append(element("p", "etiketten", `Für ${wunsch.fuer} · ${wunsch.anlass}`));
-  const prio = PRIORITAETEN[prioVon(wunsch)];
-  const prioEtikett = element("span", "etikett-prio prio-" + prioVon(wunsch), prio.symbol + " " + prio.text);
-  inhalt.append(prioEtikett);
+  inhalt.append(prioEtikettBauen(wunsch));
   if (wunsch.sammelgeschenk) inhalt.append(element("span", "etikett-sammel", "Sammelgeschenk – jeder Betrag hilft"));
   inhalt.append(element("h2", "", wunsch.name));
   // Preis nur anzeigen, wenn einer eingetragen ist
@@ -402,6 +401,8 @@ function karteBauen(wunsch) {
   if (wunsch.notiz) {
     inhalt.append(element("p", "notiz", wunsch.notiz));
   }
+  const seit = hinzugefuegtText(wunsch);
+  if (seit) inhalt.append(element("p", "seit", seit));
 
   if (wunsch.link) {
     const link = element("a", "link-shop", "Produkt ansehen ↗");
@@ -656,11 +657,39 @@ function reservierFormular(wunsch, fuerMich = false) {
 // ---------- Wichtigkeit und Sortierung ----------
 
 // prio: 1 = Herzenswunsch, 2 = würde mich sehr freuen, 3 = nice to have
+// anzahl = wie viele Fuchsköpfe auf der Karte erscheinen
 const PRIORITAETEN = {
-  1: { text: "Herzenswunsch",          symbol: "❤️❤️❤️" },
-  2: { text: "Würde mich sehr freuen", symbol: "❤️❤️" },
-  3: { text: "Nice to have",           symbol: "❤️" }
+  1: { text: "Herzenswunsch",          anzahl: 3 },
+  2: { text: "Würde mich sehr freuen", anzahl: 2 },
+  3: { text: "Nice to have",           anzahl: 1 }
 };
+
+// Kleiner Fuchskopf als Bild (SVG) – fester Inhalt, daher hier unbedenklich
+const FUCHS_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">' +
+  '<polygon points="3,1.5 9.5,7.5 2.5,10" fill="#e8742c"/><polygon points="21,1.5 14.5,7.5 21.5,10" fill="#e8742c"/>' +
+  '<polygon points="4,4.5 7.5,8 4,9" fill="#3b2a22"/><polygon points="20,4.5 16.5,8 20,9" fill="#3b2a22"/>' +
+  '<polygon points="1.5,8 22.5,8 12,22.5" fill="#e8742c"/>' +
+  '<polygon points="1.5,8 8,13.5 12,22.5" fill="#fff"/><polygon points="22.5,8 16,13.5 12,22.5" fill="#fff"/>' +
+  '<ellipse cx="8.6" cy="11.2" rx="1.1" ry="1.4" fill="#2b1d16"/><ellipse cx="15.4" cy="11.2" rx="1.1" ry="1.4" fill="#2b1d16"/>' +
+  '<ellipse cx="12" cy="20.6" rx="1.5" ry="1.2" fill="#2b1d16"/></svg>';
+
+function prioEtikettBauen(wunsch) {
+  const stufe = prioVon(wunsch);
+  const prio = PRIORITAETEN[stufe];
+  const etikett = element("span", "etikett-prio prio-" + stufe);
+  const fuechse = element("span", "fuechse");
+  fuechse.innerHTML = FUCHS_SVG.repeat(prio.anzahl);
+  etikett.append(fuechse, element("span", "", prio.text));
+  return etikett;
+}
+
+const datumFormat = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+function hinzugefuegtText(wunsch) {
+  if (!wunsch.hinzugefuegt) return "";
+  const datum = new Date(wunsch.hinzugefuegt);
+  return Number.isNaN(datum.getTime()) ? "" : "Auf der Liste seit " + datumFormat.format(datum);
+}
 
 // Ohne Angabe (oder mit ungültiger) gilt die mittlere Stufe
 function prioVon(wunsch) {
@@ -676,6 +705,11 @@ function sortieren(liste, art) {
   const nachListe = (a, b) => position.get(a) - position.get(b);
 
   if (art === "liste") return liste.sort(nachListe);
+
+  if (art === "neueste") {
+    const zeit = w => (w.hinzugefuegt ? new Date(w.hinzugefuegt).getTime() : 0) || 0;
+    return liste.sort((a, b) => zeit(b) - zeit(a) || nachListe(a, b));
+  }
 
   if (art === "preis-auf" || art === "preis-ab") {
     const richtung = art === "preis-auf" ? 1 : -1;

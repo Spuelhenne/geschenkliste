@@ -4,7 +4,15 @@
 //  über die Zugriffsregeln der Tabelle „wuensche“.
 // =====================================================
 
-const PRIO_TEXT = { 1: "❤️❤️❤️ Herzenswunsch", 2: "❤️❤️ Würde mich sehr freuen", 3: "❤️ Nice to have" };
+const PRIO_TEXT = { 1: "🦊🦊🦊 Herzenswunsch", 2: "🦊🦊 Würde mich sehr freuen", 3: "🦊 Nice to have" };
+const datumFormat = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+// Datum als JJJJ-MM-TT in deutscher Zeit (für das Datumsfeld)
+function alsDatumsfeld(wert) {
+  const d = wert ? new Date(wert) : new Date();
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
 const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
 let db = null;
@@ -109,6 +117,7 @@ async function abmelden() {
 }
 
 async function angemeldet() {
+  $("f-datum").value = alsDatumsfeld();
   $("bereich-anmeldung").hidden = true;
   $("bereich-verwaltung").hidden = false;
   $("abmelden").hidden = false;
@@ -161,6 +170,7 @@ function listeZeigen() {
       "Für " + w.fuer,
       w.anlass,
       PRIO_TEXT[w.prio] || PRIO_TEXT[2],
+      w.erstellt_am ? "seit " + datumFormat.format(new Date(w.erstellt_am)) : "",
       w.preis ? (w.sammelgeschenk ? "Sammelziel " : "") + euro.format(w.preis) : (w.sammelgeschenk ? "Sammelgeschenk" : "")
     ].filter(Boolean);
     text.append(element("div", "eintrag-info", teile.join(" · ")));
@@ -220,6 +230,7 @@ function formularLeeren() {
   bearbeiteId = null;
   $("wunsch-formular").reset();
   $("f-prio").value = "2";
+  $("f-datum").value = alsDatumsfeld();
   $("formular-titel").textContent = "Neuer Wunsch";
   $("f-speichern").textContent = "Wunsch hinzufügen";
   $("f-abbrechen").hidden = true;
@@ -238,6 +249,7 @@ function bearbeiten(w) {
   $("f-prio").value = String(w.prio || 2);
   $("f-notiz").value = w.notiz || "";
   $("f-sammel").checked = Boolean(w.sammelgeschenk);
+  $("f-datum").value = alsDatumsfeld(w.erstellt_am);
   $("formular-titel").textContent = "Wunsch bearbeiten";
   $("f-speichern").textContent = "Änderungen speichern";
   $("f-abbrechen").hidden = false;
@@ -271,6 +283,11 @@ async function speichern(ereignis) {
     notiz: $("f-notiz").value.trim(),
     sammelgeschenk: $("f-sammel").checked
   };
+
+  // Datum: mittags deutscher Zeit speichern, damit es nicht über Mitternacht rutscht
+  const datum = $("f-datum").value;
+  if (datum) daten.erstellt_am = new Date(datum + "T12:00:00").toISOString();
+  else if (!bearbeiteId) daten.erstellt_am = new Date().toISOString();
 
   const knopfSpeichern = $("f-speichern");
   knopfSpeichern.disabled = true;
