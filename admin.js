@@ -4,7 +4,7 @@
 //  über die Zugriffsregeln der Tabelle „wuensche“.
 // =====================================================
 
-const PRIO_TEXT = { 1: "🦊🦊🦊 Herzenswunsch", 2: "🦊🦊 Würde mich sehr freuen", 3: "🦊 Nice to have" };
+const PRIO_TEXT = { 1: "🧡🧡🧡 Herzenswunsch", 2: "🧡🧡🤍 Würde mich sehr freuen", 3: "🧡🤍🤍 Nice to have" };
 const datumFormat = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 // Datum als JJJJ-MM-TT in deutscher Zeit (für das Datumsfeld)

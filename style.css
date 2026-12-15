@@ -359,12 +359,12 @@ input:focus-visible {
   gap: 0.35rem;
 }
 
-.fuechse {
+.herzen {
   display: inline-flex;
   gap: 1px;
 }
 
-.fuechse svg {
+.herzen svg {
   display: block;
 }
 
@@ -375,8 +375,8 @@ input:focus-visible {
 }
 
 .prio-1 {
-  background: #fde3e3;
-  color: #9b2c2c;
+  background: #fdeee2;
+  color: #9a4a14;
 }
 
 .prio-2 {

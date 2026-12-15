@@ -657,29 +657,28 @@ function reservierFormular(wunsch, fuerMich = false) {
 // ---------- Wichtigkeit und Sortierung ----------
 
 // prio: 1 = Herzenswunsch, 2 = würde mich sehr freuen, 3 = nice to have
-// anzahl = wie viele Fuchsköpfe auf der Karte erscheinen
+// anzahl = wie viele der drei Herzen ausgefüllt sind
 const PRIORITAETEN = {
   1: { text: "Herzenswunsch",          anzahl: 3 },
   2: { text: "Würde mich sehr freuen", anzahl: 2 },
   3: { text: "Nice to have",           anzahl: 1 }
 };
 
-// Kleiner Fuchskopf als Bild (SVG) – fester Inhalt, daher hier unbedenklich
-const FUCHS_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">' +
-  '<polygon points="3,1.5 9.5,7.5 2.5,10" fill="#e8742c"/><polygon points="21,1.5 14.5,7.5 21.5,10" fill="#e8742c"/>' +
-  '<polygon points="4,4.5 7.5,8 4,9" fill="#3b2a22"/><polygon points="20,4.5 16.5,8 20,9" fill="#3b2a22"/>' +
-  '<polygon points="1.5,8 22.5,8 12,22.5" fill="#e8742c"/>' +
-  '<polygon points="1.5,8 8,13.5 12,22.5" fill="#fff"/><polygon points="22.5,8 16,13.5 12,22.5" fill="#fff"/>' +
-  '<ellipse cx="8.6" cy="11.2" rx="1.1" ry="1.4" fill="#2b1d16"/><ellipse cx="15.4" cy="11.2" rx="1.1" ry="1.4" fill="#2b1d16"/>' +
-  '<ellipse cx="12" cy="20.6" rx="1.5" ry="1.2" fill="#2b1d16"/></svg>';
+// Fuchsorange Herzen als Bild (SVG) – fester Inhalt, daher hier unbedenklich.
+// Es stehen immer 3 Herzen da; je nach Wichtigkeit sind 1–3 davon ausgefüllt.
+const HERZ_PFAD = "M12 21s-7.5-4.6-9.6-9.2C.9 8.3 2.9 4.5 6.6 4.5c2.2 0 3.7 1.3 5.4 3.3 1.7-2 3.2-3.3 5.4-3.3 3.7 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z";
+const HERZ_VOLL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">' +
+  '<path d="' + HERZ_PFAD + '" fill="#e8742c" stroke="#c75a1a" stroke-width="1.2"/></svg>';
+const HERZ_LEER = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">' +
+  '<path d="' + HERZ_PFAD + '" fill="none" stroke="#e8742c" stroke-width="1.8" opacity="0.55"/></svg>';
 
 function prioEtikettBauen(wunsch) {
   const stufe = prioVon(wunsch);
   const prio = PRIORITAETEN[stufe];
   const etikett = element("span", "etikett-prio prio-" + stufe);
-  const fuechse = element("span", "fuechse");
-  fuechse.innerHTML = FUCHS_SVG.repeat(prio.anzahl);
-  etikett.append(fuechse, element("span", "", prio.text));
+  const herzen = element("span", "herzen");
+  herzen.innerHTML = HERZ_VOLL.repeat(prio.anzahl) + HERZ_LEER.repeat(3 - prio.anzahl);
+  etikett.append(herzen, element("span", "", prio.text));
   return etikett;
 }
 
