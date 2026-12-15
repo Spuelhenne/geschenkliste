@@ -423,7 +423,10 @@ function karteBauen(wunsch) {
     const knopf = element("button", "knopf-leise", "Eintrag aufheben");
     knopf.type = "button";
     knopf.addEventListener("click", async () => {
-      if (!confirm(`Deinen Eintrag „${reserviertVon}“ wirklich aufheben?`)) return;
+      if (!(await zweimalNachfragen(
+        `Möchtest du deinen Eintrag „${reserviertVon} schenkt dir das“ aufheben?`,
+        `Danach ist der Wunsch für alle anderen wieder frei. Sag am besten ${reserviertVon} Bescheid.`,
+        "Eintrag aufheben"))) return;
       knopf.disabled = true;
       if (await freigeben(wunsch.id)) {
         selbstEingetragenSetzen(wunsch.id, false);
@@ -450,7 +453,10 @@ function karteBauen(wunsch) {
     const knopf = element("button", "knopf-leise", "Reservierung aufheben");
     knopf.type = "button";
     knopf.addEventListener("click", async () => {
-      if (!confirm(`Die Reservierung von ${reserviertVon} wirklich aufheben?`)) return;
+      if (!(await zweimalNachfragen(
+        `Möchtest du die Reservierung von ${reserviertVon} aufheben?`,
+        `Bitte nur, wenn es deine eigene Reservierung ist. ${reserviertVon} bekommt davon nichts mit – und der Wunsch kann dann von jemand anderem reserviert werden.`,
+        "Reservierung aufheben"))) return;
       knopf.disabled = true;
       if (await freigeben(wunsch.id)) await neuAnzeigen(true);
       knopf.disabled = false;
@@ -473,6 +479,86 @@ function karteBauen(wunsch) {
   return karte;
 }
 
+// ---------- Nachfragen (eigenes Fenster statt Browser-Meldung) ----------
+
+let nachfrageFenster = null;
+
+function nachfragen(frage, erklaerung, okText, schritt) {
+  if (!nachfrageFenster) {
+    nachfrageFenster = element("dialog", "nachfrage");
+    nachfrageFenster.innerHTML =
+      '<p class="nachfrage-schritt"></p><h2 class="nachfrage-frage"></h2><p class="nachfrage-text"></p>' +
+      '<div class="nachfrage-knoepfe"><button type="button" class="knopf nachfrage-nein">Nein, behalten</button>' +
+      '<button type="button" class="knopf-warnung nachfrage-ja"></button></div>';
+    document.body.append(nachfrageFenster);
+  }
+  const f = nachfrageFenster;
+  f.querySelector(".nachfrage-schritt").textContent = schritt;
+  f.querySelector(".nachfrage-frage").textContent = frage;
+  f.querySelector(".nachfrage-text").textContent = erklaerung;
+  f.querySelector(".nachfrage-ja").textContent = okText;
+
+  return new Promise((fertig) => {
+    const ende = (antwort) => {
+      f.querySelector(".nachfrage-ja").onclick = null;
+      f.querySelector(".nachfrage-nein").onclick = null;
+      f.oncancel = null;
+      f.close();
+      fertig(antwort);
+    };
+    f.querySelector(".nachfrage-ja").onclick = () => ende(true);
+    f.querySelector(".nachfrage-nein").onclick = () => ende(false);
+    f.oncancel = (e) => { e.preventDefault(); ende(false); }; // Esc-Taste = Nein
+    f.showModal();
+    f.querySelector(".nachfrage-nein").focus(); // „Nein“ ist vorausgewählt – Enter löscht also nichts
+  });
+}
+
+// Zwei Warnungen nacheinander – erst bei zweimal „Ja“ wird gelöscht
+async function zweimalNachfragen(frage, erklaerung, okText) {
+  if (!(await nachfragen(frage, erklaerung, "Ja, weiter", "Schritt 1 von 2"))) return false;
+  return nachfragen("Bist du dir wirklich sicher?", "Das lässt sich nicht rückgängig machen.", okText, "Schritt 2 von 2");
+}
+
+
+// ---------- Danke-Animation ----------
+
+function dankeAnimation(stelle) {
+  const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const buehne = element("div", "danke-buehne");
+  buehne.setAttribute("aria-hidden", "true");
+  const x = stelle.left + stelle.width / 2;
+  const y = stelle.top + stelle.height / 2;
+  buehne.style.left = x + "px";
+  buehne.style.top = y + "px";
+
+  const blase = element("div", "danke-blase", "Danke! 🧡");
+  buehne.append(blase);
+
+  if (!ruhig) {
+    for (let i = 0; i < 12; i++) {
+      const herz = element("span", "danke-herz");
+      herz.innerHTML = HERZ_VOLL;
+      const winkel = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.5;
+      const weite = 60 + Math.random() * 70;
+      herz.style.setProperty("--dx", Math.cos(winkel) * weite + "px");
+      herz.style.setProperty("--dy", Math.sin(winkel) * weite - 40 + "px");
+      herz.style.setProperty("--groesse", (1.2 + Math.random() * 1.0).toFixed(2));
+      herz.style.animationDelay = Math.random() * 0.12 + "s";
+      buehne.append(herz);
+    }
+  }
+  document.body.append(buehne);
+
+  // Für Screenreader: kurze Bestätigung vorlesen
+  const ansage = element("div", "nur-vorlesen", "Danke! Reservierung gespeichert.");
+  ansage.setAttribute("role", "status");
+  document.body.append(ansage);
+
+  setTimeout(() => { buehne.remove(); ansage.remove(); }, 1900);
+}
+
+
 // ---------- Sammelgeschenk: Anzeige ----------
 
 function beitragZeile(beitrag, text) {
@@ -483,7 +569,10 @@ function beitragZeile(beitrag, text) {
     knopf.type = "button";
     knopf.setAttribute("aria-label", `Beitrag von ${beitrag.name} entfernen`);
     knopf.addEventListener("click", async () => {
-      if (!confirm(`Den Beitrag von ${beitrag.name} (${preisFormat.format(beitrag.betrag)}) wirklich entfernen?`)) return;
+      if (!(await zweimalNachfragen(
+        `Möchtest du den Beitrag von ${beitrag.name} (${preisFormat.format(beitrag.betrag)}) entfernen?`,
+        "Danach fehlt der Betrag wieder im Sammeltopf.",
+        "Beitrag entfernen"))) return;
       knopf.disabled = true;
       if (await beitragEntfernen(beitrag.id)) {
         meineBeitraegeSetzen(beitrag.id, false);
@@ -602,9 +691,11 @@ function beitragFormular(wunsch, fuerMich, offen) {
     }
     if (!fuerMich) lokalSchreiben("meinName", name);
     bestaetigen.disabled = true;
+    const stelle = formular.getBoundingClientRect();
     const id = await beitragHinzufuegen(wunsch.id, name, betrag);
     if (id) meineBeitraegeSetzen(id, true);
     await neuAnzeigen(true);
+    if (id) dankeAnimation(stelle);
   });
 
   return formular;
@@ -639,15 +730,18 @@ function reservierFormular(wunsch, fuerMich = false) {
     const name = eingabe.value.trim();
     if (!name) return;
     bestaetigen.disabled = true;
+    const stelle = formular.getBoundingClientRect();
+    let geklappt;
     if (fuerMich) {
-      const geklappt = await reservieren(wunsch.id, name,
+      geklappt = await reservieren(wunsch.id, name,
         "Diesen Wunsch hat schon jemand anderes reserviert. Am besten sucht sich " + name + " etwas anderes aus.");
       if (geklappt) selbstEingetragenSetzen(wunsch.id, true);
     } else {
       lokalSchreiben("meinName", name);
-      await reservieren(wunsch.id, name);
+      geklappt = await reservieren(wunsch.id, name);
     }
     await neuAnzeigen(true);
+    if (geklappt) dankeAnimation(stelle);
   });
 
   return formular;

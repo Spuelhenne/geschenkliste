@@ -441,3 +441,126 @@ input:focus-visible {
     text-align: left;
   }
 }
+
+/* ---------- Nachfrage-Fenster ---------- */
+
+.nachfrage {
+  border: none;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  max-width: 26rem;
+  width: calc(100% - 2rem);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  color: var(--text);
+}
+
+.nachfrage::backdrop {
+  background: rgba(20, 40, 35, 0.45);
+}
+
+.nachfrage-schritt {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+
+.nachfrage-frage {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.nachfrage-text {
+  margin: 0 0 1.25rem;
+  color: var(--text-leise);
+}
+
+.nachfrage-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+.knopf-warnung {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  background: white;
+  color: #a93226;
+  border: 1px solid #e5b7b2;
+}
+
+.knopf-warnung:hover {
+  background: #fdecea;
+}
+
+/* ---------- Danke-Animation ---------- */
+
+.danke-buehne {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.danke-blase {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--akzent);
+  color: white;
+  font-weight: 700;
+  font-size: 1.3rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  animation: danke-blase 1.8s ease-out forwards;
+}
+
+.danke-herz {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  animation: danke-herz 1.4s ease-out forwards;
+  opacity: 0;
+}
+
+.danke-herz svg {
+  display: block;
+}
+
+@keyframes danke-blase {
+  0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  15%  { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+  25%  { transform: translate(-50%, -50%) scale(1); }
+  75%  { transform: translate(-50%, -60%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -90%) scale(0.95); opacity: 0; }
+}
+
+@keyframes danke-herz {
+  0%   { transform: translate(0, 0) scale(0.2); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--groesse)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .danke-blase {
+    animation: danke-ruhig 1.8s ease forwards;
+  }
+  @keyframes danke-ruhig {
+    0%, 100% { opacity: 0; transform: translate(-50%, -50%); }
+    15%, 80% { opacity: 1; transform: translate(-50%, -50%); }
+  }
+}
+
+/* Unsichtbar, aber für Screenreader lesbar */
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
